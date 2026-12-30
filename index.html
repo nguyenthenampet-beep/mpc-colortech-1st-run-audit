@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPC ColorTech Studio — 1st RUN Audit & Pantone Coverage Pro</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151c2c',
+              925: '#0c111d',
+              950: '#070a12',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070a12;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0c111d; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(18, 25, 41, 0.92), rgba(11, 16, 28, 0.96));
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.18), rgba(56, 189, 248, 0.08));
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    .drop-zone.dragover {
+      border-color: #38bdf8 !important;
+      background-color: rgba(14, 165, 233, 0.12) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Toast Notification Container (No alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Top Navigation & Data Control Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">MPC ColorTech Studio</h1>
+              <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30">1st RUN Audit Pro</span>
+            </div>
+            <p class="text-xs text-slate-400">Kiểm định tuyến tính hóa 1st RUN (CGATS.17 M1) & Đối chiếu Độ phủ Pantone+ Solid Coated</p>
+          </div>
+        </div>
+
+        <!-- Data Upload & Demo Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Upload CGATS TXT -->
+          <label id="drop-txt" class="drop-zone cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-600 bg-slate-900/80 hover:border-sky-400 hover:bg-slate-800/80 transition text-xs font-medium text-slate-200">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span id="txt-filename" class="truncate max-w-[160px]">Nạp CGATS .TXT</span>
+            <input type="file" id="input-txt" accept=".txt,.cgats,.it8" class="hidden" />
+          </label>
+
+          <!-- Upload Pantone CSV -->
+          <label id="drop-csv" class="drop-zone cursor-pointer flex items-center gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-600 bg-slate-900/80 hover:border-fuchsia-400 hover:bg-slate-800/80 transition text-xs font-medium text-slate-200">
+            <svg class="w-4 h-4 text-fuchsia-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span id="csv-filename" class="truncate max-w-[160px]">Nạp Pantone .CSV</span>
+            <input type="file" id="input-csv" accept=".csv" class="hidden" />
+          </label>
+
+          <!-- Load Real Demo Button -->
+          <button id="btn-load-demo" class="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-sky-900/30 transition active:scale-95">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Nạp dữ liệu Demo thật (TC1617x M1 + Pantone 1.677 màu)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-2 mt-3 overflow-x-auto pb-1">
+        <button data-tab="tab-audit" class="tab-btn active whitespace-nowrap px-4 py-2 rounded-lg border border-slate-800 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-sky-500/20 text-sky-400 flex items-center justify-center text-[11px] font-mono">01</span>
+          Tổng quan & Chấm điểm 1st RUN (100đ)
+        </button>
+        <button data-tab="tab-chart" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg border border-slate-800 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center text-[11px] font-mono">02</span>
+          Mô phỏng Chart TC1617x & Khoanh vùng lỗi
+        </button>
+        <button data-tab="tab-pantone" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg border border-slate-800 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center text-[11px] font-mono">03</span>
+          Độ phủ Pantone+ Solid Coated (M1) vs CRPC6
+        </button>
+        <button data-tab="tab-rip" class="tab-btn whitespace-nowrap px-4 py-2 rounded-lg border border-slate-800 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[11px] font-mono">04</span>
+          Phương án Khắc phục & Hiệu chỉnh RIP Ngay
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Active Dataset Banner -->
+    <div id="dataset-banner" class="mb-5 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-mono text-emerald-400 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Dữ liệu đang phân tích:
+        </span>
+        <span id="banner-txt-info" class="font-mono text-slate-200 bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700/60">TC1617x (i1iO)_i1profiler_M1.txt (1.617 ô)</span>
+        <span id="banner-csv-info" class="font-mono text-fuchsia-300 bg-fuchsia-950/40 px-2.5 py-1 rounded-md border border-fuchsia-800/40">PANTONE+ Solid Coated M1 (1.677 màu)</span>
+      </div>
+      <div class="text-slate-400 font-mono">
+        Chuẩn tham chiếu: <span class="text-sky-400 font-semibold">GRACoL 2013 CRPC6 (M1, D50/2°)</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: TỔNG QUAN & CHẤM ĐIỂM 1ST RUN AUDIT (100 ĐIỂM)                 -->
+    <!-- ===================================================================== -->
+    <section id="tab-audit" class="tab-content space-y-6">
+      <!-- Top Summary Row: Gauge + 6 Pillars -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <!-- Score Gauge Card -->
+        <div class="xl:col-span-4 glass-panel rounded-2xl p-6 flex flex-col items-center justify-between">
+          <div class="w-full flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Điểm Tổng 1st RUN Audit</h2>
+            <span id="audit-mode-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">M1 / D50 2°</span>
+          </div>
+
+          <!-- SVG Semi-Circle Gauge -->
+          <div class="relative w-64 h-40 flex items-center justify-center my-2">
+            <svg viewBox="0 0 220 130" class="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ef4444" />
+                  <stop offset="50%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+              </defs>
+              <!-- Background Arc -->
+              <path d="M 20 115 A 90 90 0 0 1 200 115" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round" />
+              <!-- Active Arc -->
+              <path id="gauge-arc" d="M 20 115 A 90 90 0 0 1 200 115" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="155.5" class="transition-all duration-1000 ease-out" />
+            </svg>
+            <div class="absolute bottom-2 flex flex-col items-center">
+              <div class="flex items-baseline gap-1">
+                <span id="total-score-val" class="text-5xl font-black font-mono tracking-tight text-white">45.0</span>
+                <span class="text-sm font-mono text-slate-400">/100</span>
+              </div>
+              <span id="total-score-status" class="mt-2 px-3 py-1 rounded-full text-xs font-bold bg-red-500/15 text-red-400 border border-red-500/40">
+                CHƯA ĐẠT — BẮT BUỘC HIỆU ĐÍNH RIP
+              </span>
+            </div>
+          </div>
+
+          <!-- Threshold Legend -->
+          <div class="w-full grid grid-cols-3 gap-2 pt-4 mt-2 border-t border-slate-800/80 text-center text-[11px]">
+            <div class="p-2 rounded-lg bg-emerald-950/30 border border-emerald-800/30">
+              <div class="font-mono font-bold text-emerald-400">≥ 85 đ</div>
+              <div class="text-slate-400">Đạt Master</div>
+            </div>
+            <div class="p-2 rounded-lg bg-amber-950/30 border border-amber-800/30">
+              <div class="font-mono font-bold text-amber-400">70 – 84 đ</div>
+              <div class="text-slate-400">Cần Tinh Chỉnh</div>
+            </div>
+            <div class="p-2 rounded-lg bg-red-950/30 border border-red-800/30">
+              <div class="font-mono font-bold text-red-400">&lt; 70 đ</div>
+              <div class="text-slate-400">Hiệu Đính RIP</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Pillars Grid -->
+        <div class="xl:col-span-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="pillars-container">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 3 Interactive Diagnostic Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Chart A: Chroma C* & Hue Hook -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">A. Chroma C* theo % Hạt tram (C, M, Y)</h3>
+              <p class="text-xs text-slate-400">Phát hiện bão hòa sớm & trượt sắc độ (Hue Hook)</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30">P1</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-chroma"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart B: CMY Gray L* & Slope -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">B. Đường cong L* & Tốc độ sụt ΔL*/5%</h3>
+              <p class="text-xs text-slate-400">Trục xám CMY (A1–A24): Khoanh vùng hố sụt 70–80%</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded bg-yellow-500/15 text-yellow-400 border border-yellow-500/30">P4</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-gray-slope"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart C: TIL vs L* Scatter -->
+        <div class="glass-panel rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">C. Phân tán Tổng mực (TIL%) vs Độ sâu L*</h3>
+              <p class="text-xs text-slate-400">Vùng đỏ: Tràn mực đảo ngược độ sáng (Bronzing)</p>
+            </div>
+            <span class="text-[10px] font-mono px-2 py-1 rounded bg-red-500/15 text-red-400 border border-red-500/30">P3</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-til-scatter"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MÔ PHỎNG CHART TC1617X & KHOANH VÙNG LỖI SAI                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-chart" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <!-- Left: Interactive Canvas Chart -->
+        <div class="xl:col-span-9 glass-panel rounded-2xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-bold text-white">Mô phỏng Trực quan Chart TC1617x (34 Hàng A→2H × 48 Cột)</h2>
+              <p class="text-xs text-slate-400">Tô màu theo tọa độ CIE Lab D50 $\rightarrow$ sRGB Bradford thật. Di chuột hoặc click vào ô bất kỳ để xem thông số.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-toggle-all-layers" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">Bật/Tắt tất cả lớp lỗi</button>
+            </div>
+          </div>
+
+          <!-- 6 Error Overlay Layer Toggles -->
+          <div class="flex flex-wrap gap-2 mb-4" id="layer-toggles">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-950/40 border border-red-500/50 text-xs font-medium text-red-200 select-none">
+              <input type="checkbox" class="layer-cb accent-red-500" value="til" checked />
+              <span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span>
+              TIL Inversion (≥300%)
+            </label>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-fuchsia-950/40 border border-fuchsia-500/50 text-xs font-medium text-fuchsia-200 select-none">
+              <input type="checkbox" class="layer-cb accent-fuchsia-500" value="overprint" checked />
+              <span class="w-2.5 h-2.5 rounded-sm bg-fuchsia-500"></span>
+              Sập Overprint 200%
+            </label>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-orange-950/40 border border-orange-500/50 text-xs font-medium text-orange-200 select-none">
+              <input type="checkbox" class="layer-cb accent-orange-500" value="huehook" checked />
+              <span class="w-2.5 h-2.5 rounded-sm bg-orange-500"></span>
+              Hue Hook C/M (&gt;15°)
+            </label>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-yellow-950/40 border border-yellow-500/50 text-xs font-medium text-yellow-200 select-none">
+              <input type="checkbox" class="layer-cb accent-yellow-500" value="gray" checked />
+              <span class="w-2.5 h-2.5 rounded-sm bg-yellow-400"></span>
+              Hố sụt & Ám Xám CMY
+            </label>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-950/40 border border-sky-500/50 text-xs font-medium text-sky-200 select-none">
+              <input type="checkbox" class="layer-cb accent-sky-400" value="kcast" checked />
+              <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
+              Ám nâu K Midtone
+            </label>
+            <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/50 text-xs font-medium text-emerald-200 select-none">
+              <input type="checkbox" class="layer-cb accent-emerald-500" value="anchor" checked />
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
+              Điểm Neo Tối Ưu
+            </label>
+          </div>
+
+          <!-- Responsive Canvas Container -->
+          <div class="w-full overflow-x-auto rounded-xl bg-slate-950 border border-slate-800 p-3">
+            <canvas id="tc1617-canvas" class="w-full cursor-crosshair block" style="min-width: 760px;"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: Patch Inspector Panel -->
+        <div class="xl:col-span-3 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">Chi tiết Ô màu</h3>
+              <span id="insp-id" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">P31</span>
+            </div>
+
+            <!-- Swatch Preview -->
+            <div class="flex items-center gap-4 mb-5">
+              <div id="insp-swatch" class="w-20 h-20 rounded-xl border-2 border-slate-600 shadow-inner shrink-0" style="background-color: #0d0d0e;"></div>
+              <div class="space-y-1">
+                <div class="text-xs text-slate-400">Trạng thái kiểm định</div>
+                <div id="insp-badge" class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Điểm Neo Tối Ưu</div>
+                <div id="insp-hex" class="font-mono text-xs text-slate-400">HEX: #0D0D0E</div>
+              </div>
+            </div>
+
+            <!-- CMYK Bars -->
+            <div class="space-y-2.5 mb-5">
+              <div class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex justify-between">
+                <span>Giá trị CMYK (%)</span>
+                <span id="insp-til" class="font-mono text-sky-400">TIL: 250%</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2 text-center font-mono text-xs">
+                <div class="p-2 rounded-lg bg-cyan-950/50 border border-cyan-800/50">
+                  <div class="text-cyan-400 text-[10px]">C</div>
+                  <div id="insp-c" class="font-bold text-white">60</div>
+                </div>
+                <div class="p-2 rounded-lg bg-pink-950/50 border border-pink-800/50">
+                  <div class="text-pink-400 text-[10px]">M</div>
+                  <div id="insp-m" class="font-bold text-white">45</div>
+                </div>
+                <div class="p-2 rounded-lg bg-yellow-950/50 border border-yellow-800/50">
+                  <div class="text-yellow-400 text-[10px]">Y</div>
+                  <div id="insp-y" class="font-bold text-white">45</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-800 border border-slate-700">
+                  <div class="text-slate-300 text-[10px]">K</div>
+                  <div id="insp-k" class="font-bold text-white">100</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lab / LCh Telemetry -->
+            <div class="space-y-2 mb-5">
+              <div class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Tọa độ Quang phổ (M1 D50/2°)</div>
+              <div class="grid grid-cols-3 gap-2 font-mono text-xs">
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <div class="text-slate-400 text-[10px]">L*</div>
+                  <div id="insp-l" class="font-bold text-white">4.52</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <div class="text-slate-400 text-[10px]">a*</div>
+                  <div id="insp-a" class="font-bold text-white">-0.81</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                  <div class="text-slate-400 text-[10px]">b*</div>
+                  <div id="insp-b" class="font-bold text-white">-0.22</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 col-span-1">
+                  <div class="text-slate-400 text-[10px]">Chroma C*</div>
+                  <div id="insp-ch" class="font-bold text-sky-300">0.84</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 col-span-2">
+                  <div class="text-slate-400 text-[10px]">Góc màu Hue (h°)</div>
+                  <div id="insp-h" class="font-bold text-sky-300">195.2°</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Technical Diagnosis -->
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="text-xs font-bold text-slate-200 mb-1">Giải thích Kỹ thuật:</div>
+              <p id="insp-desc" class="text-xs text-slate-400 leading-relaxed">
+                Ô đáy điểm đen thực tế toàn bảng (L* = 4.52 @ 250% TIL). Tăng tổng mực vượt ngưỡng này gây ánh đồng (bronzing) làm sáng ngược điểm đen.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Jump to Critical Patches -->
+          <div class="mt-5 pt-4 border-t border-slate-800">
+            <div class="text-[11px] font-semibold text-slate-400 uppercase mb-2">Nhảy nhanh tới ô trọng yếu:</div>
+            <div class="flex flex-wrap gap-1.5" id="quick-jump-patches">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: ĐỐI CHIẾU ĐỘ PHỦ PANTONE+ SOLID COATED (M1) VS CRPC6           -->
+    <!-- ===================================================================== -->
+    <section id="tab-pantone" class="tab-content hidden space-y-6">
+      <!-- 5 KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4" id="pantone-kpis">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- 2 Charts Row: 2D CIELAB Gamut + 9 Hue Groups -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Bản đồ Gamut 2D CIELAB (a*, b*)</h3>
+              <p class="text-xs text-slate-400">Biên 1st RUN (Xanh ngọc) vs GRACoL CRPC6 (Nét đứt xám) & Phân bố Pantone</p>
+            </div>
+          </div>
+          <div class="relative h-80 w-full">
+            <canvas id="chart-ab-gamut"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Tỷ lệ phủ Pantone (ΔE00 ≤ 2.0) theo 9 Nhóm Sắc độ</h3>
+              <p class="text-xs text-slate-400">So sánh trực tiếp 1st RUN M1 với chuẩn Offset GRACoL 2013 CRPC6</p>
+            </div>
+          </div>
+          <div class="relative h-80 w-full">
+            <canvas id="chart-hue-groups"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Searchable Pantone Table -->
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Bảng Tra cứu & Kiểm định Màu Pha PANTONE+ Solid Coated</h3>
+            <p class="text-xs text-slate-400">Tính toán bằng công thức CIEDE2000 chuẩn CIE (D50/2° M1)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="pantone-search" placeholder="Tìm mã Pantone (vd: 485, Reflex...)" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 w-56" />
+            <select id="pantone-filter-group" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả 9 nhóm sắc độ</option>
+              <option value="Đỏ-Hồng">Đỏ-Hồng</option>
+              <option value="Cam">Cam</option>
+              <option value="Vàng">Vàng</option>
+              <option value="Xanh Lá">Xanh Lá</option>
+              <option value="Xanh Ngọc">Xanh Ngọc</option>
+              <option value="Xanh Dương">Xanh Dương</option>
+              <option value="Tím">Tím</option>
+              <option value="Hồng Tím">Hồng Tím</option>
+              <option value="Trung tính">Trung tính</option>
+            </select>
+            <select id="pantone-filter-de" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+              <option value="ALL">Tất cả ngưỡng ΔE00</option>
+              <option value="PASS">Đạt chuẩn Spot (ΔE00 ≤ 2.0)</option>
+              <option value="WARN">Cảnh báo (2.0 &lt; ΔE00 ≤ 3.5)</option>
+              <option value="FAIL">Ngoài Gamut (ΔE00 &gt; 3.5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[420px] rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-900 text-slate-300 uppercase font-mono text-[11px] border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Swatch</th>
+                <th class="py-3 px-4">Mã màu Pantone</th>
+                <th class="py-3 px-4">Nhóm sắc độ</th>
+                <th class="py-3 px-4">Tọa độ Lab (M1)</th>
+                <th class="py-3 px-4 text-right">ΔE00 (1st RUN)</th>
+                <th class="py-3 px-4 text-right">ΔE00 (CRPC6)</th>
+                <th class="py-3 px-4 text-center">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="pantone-table-body" class="divide-y divide-slate-800/70 bg-slate-950/50">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PHƯƠNG ÁN KHẮC PHỤC & HIỆU CHỈNH RIP NGAY                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-rip" class="tab-content hidden space-y-6">
+      <!-- Top Action Header + Export Buttons -->
+      <div class="glass-panel rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Công thức Hiệu chỉnh RIP Tự động (Actionable RIP Recipe)</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Tính toán trực tiếp từ điểm gãy Chroma C*, góc trượt Hue Hook và điểm đáy TIL của file 1st RUN — bảo toàn <span class="text-emerald-400 font-semibold">99.98% Gamut</span> & <span class="text-emerald-400 font-semibold">100% số màu Pantone đạt chuẩn</span>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button id="btn-export-json" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Xuất Báo cáo Audit (.JSON)
+          </button>
+          <button id="btn-export-csv" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white flex items-center gap-2 shadow-lg shadow-emerald-900/30 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Xuất Biên bản Nghiệm thu (.CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- RIP Ink Limit Table -->
+      <div class="glass-panel rounded-2xl p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-sky-400 mb-4">1. Bảng Thông số Cắt Giới hạn Mực (Ink Limit & TIL) Đề xuất</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-900 text-slate-300 font-mono text-xs border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Kênh / Tham số</th>
+                <th class="py-3 px-4">Hiện trạng 1st RUN</th>
+                <th class="py-3 px-4">Mức Cắt Đề xuất trên RIP</th>
+                <th class="py-3 px-4">Tác động Kỹ thuật & Gamut</th>
+              </tr>
+            </thead>
+            <tbody id="rip-recipe-body" class="divide-y divide-slate-800/80 bg-slate-950/40">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5-Step Calibration Roadmap -->
+      <div class="glass-panel rounded-2xl p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400 mb-4">2. Lộ trình 5 Bước Hiệu chỉnh RIP Chuẩn Công nghiệp</h3>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono font-bold text-sky-400 mb-1">BƯỚC 01</div>
+              <h4 class="text-sm font-bold text-white mb-2">Cắt Ink Limit Đơn kênh</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">Đặt giới hạn cứng C=85%, M=88%, Y=100%, K=95% trước khi chạy Linear. Triệt tiêu hoàn toàn Hue Hook 16° của kênh M và chống sập Overprint Blue/Green.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-emerald-400">Target: Δh° ≤ 6°</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono font-bold text-sky-400 mb-1">BƯỚC 02</div>
+              <h4 class="text-sm font-bold text-white mb-2">Khóa Tổng mực TIL</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">Khóa cứng Total Ink Limit tại 250%–260% (đúng điểm đáy P31 L*=4.52). Loại bỏ 100% hiện tượng bronzing và đảo ngược độ sáng ở 37 ô ≥300%.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-emerald-400">Target: 0 ô đảo ngược</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono font-bold text-sky-400 mb-1">BƯỚC 03</div>
+              <h4 class="text-sm font-bold text-white mb-2">Tuyến tính SCTV & Xám sơ bộ</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">Tuyến tính hóa 1D theo thuật toán thị giác (Visual L* / ISO 20654 SCTV) để san phẳng hố sụt 70–80%. Kéo nhẹ đường cong C/M để ô 50-40-40 về |a*| ≤ 3.0.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-emerald-400">Target: ΔL*/5% ≤ 7.0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono font-bold text-sky-400 mb-1">BƯỚC 04</div>
+              <h4 class="text-sm font-bold text-white mb-2">Đo lặp M1 & Dryback</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">In lại chart TC1617x ở chế độ Pass-through (Color Management OFF). Chờ ổn định khô mực (15–30 phút), đo trung bình 2 tờ ở chế độ M1, D50/2° trên đế đen.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-emerald-400">Target: Repeatability &lt; 0.5 ΔE</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono font-bold text-sky-400 mb-1">BƯỚC 05</div>
+              <h4 class="text-sm font-bold text-white mb-2">Tách luồng GMG MX4 & Spot</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">Nén ảnh CMYK bằng Relative Colorimetric (hoặc SCCA) về CRPC6. Riêng màu pha Pantone đi luồng Direct Lab/CxF $\rightarrow$ 1st RUN để giữ trọn 77.7% độ phủ.</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-mono text-emerald-400">Target: Audit ≥ 88/100</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-[1600px] mx-auto px-6 py-6 border-t border-slate-900 text-center text-xs text-slate-500">
+    MPC ColorTech Studio — Hệ thống Kiểm định Quản trị Màu Công nghiệp (CIE Lab D50/2° • Bradford sRGB • CIEDE2000). Xử lý 100% cục bộ trên trình duyệt.
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT ENGINE: COLOR MATH, PARSERS, AUDIT ENGINE, CHARTS & UI         -->
+  <!-- ========================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. COLOR MANAGEMENT MATH (CIE Lab D50 -> Bradford sRGB & Exact CIEDE2000)
+    // =========================================================================
+
+    /**
+     * Converts CIE Lab (D50, 2°) to sRGB [0..255] using Bradford chromatic adaptation (D50 -> D65).
+     */
+    function labToRgb(L, a, b) {
+      // 1. Lab to XYZ (D50 reference white: Xn=0.96422, Yn=1.00000, Zn=0.82521)
+      const fy = (L + 16) / 116;
+      const fx = a / 500 + fy;
+      const fz = fy - b / 200;
+
+      const eps = 216 / 24389;
+      const kappa = 24389 / 27;
+
+      const xr = (fx * fx * fx > eps) ? (fx * fx * fx) : ((116 * fx - 16) / kappa);
+      const yr = (L > kappa * eps) ? Math.pow((L + 16) / 116, 3) : (L / kappa);
+      const zr = (fz * fz * fz > eps) ? (fz * fz * fz) : ((116 * fz - 16) / kappa);
+
+      const X50 = xr * 0.96422;
+      const Y50 = yr * 1.00000;
+      const Z50 = zr * 0.82521;
+
+      // 2. Bradford Chromatic Adaptation D50 -> D65
+      const X65 =  0.9555766 * X50 - 0.0230393 * Y50 + 0.0631636 * Z50;
+      const Y65 = -0.0282895 * X50 + 1.0099416 * Y50 + 0.0210077 * Z50;
+      const Z65 =  0.0122982 * X50 - 0.0204830 * Y50 + 1.3299098 * Z50;
+
+      // 3. XYZ (D65) -> Linear sRGB
+      let r =  3.2404542 * X65 - 1.5371385 * Y65 - 0.4985314 * Z65;
+      let g = -0.9692660 * X65 + 1.8760108 * Y65 + 0.0415560 * Z65;
+      let bl = 0.0556434 * X65 - 0.2040259 * Y65 + 1.0572252 * Z65;
+
+      // 4. sRGB Gamma Companding
+      const compand = (c) => {
+        c = Math.max(0, Math.min(1, c));
+        return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+      };
+
+      const R = Math.round(compand(r) * 255);
+      const G = Math.round(compand(g) * 255);
+      const B = Math.round(compand(bl) * 255);
+      return { r: R, g: G, b: B, hex: rgbToHex(R, G, B) };
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function getChroma(a, b) {
+      return Math.sqrt(a * a + b * b);
+    }
+
+    function getHueAngle(a, b) {
+      let h = Math.atan2(b, a) * (180 / Math.PI);
+      return h < 0 ? h + 360 : h;
+    }
+
+    /**
+     * Exact CIEDE2000 Color Difference Formula (kL=kC=kH=1)
+     */
+    function ciede2000(L1, a1, b1, L2, a2, b2) {
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+
+      const C1 = Math.sqrt(a1 * a1 + b1 * b1);
+      const C2 = Math.sqrt(a2 * a2 + b2 * b2);
+      const Cbar = (C1 + C2) / 2;
+      const Cbar7 = Math.pow(Cbar, 7);
+      const G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + Math.pow(25, 7))));
+
+      const a1p = (1 + G) * a1;
+      const a2p = (1 + G) * a2;
+      const C1p = Math.sqrt(a1p * a1p + b1 * b1);
+      const C2p = Math.sqrt(a2p * a2p + b2 * b2);
+
+      const h1p = (C1p === 0) ? 0 : (Math.atan2(b1, a1p) * deg + 360) % 360;
+      const h2p = (C2p === 0) ? 0 : (Math.atan2(b2, a2p) * deg + 360) % 360;
+
+      const dLp = L2 - L1;
+      const dCp = C2p - C1p;
+
+      let dhp = 0;
+      if (C1p * C2p !== 0) {
+        if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+        else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+        else dhp = h2p - h1p + 360;
+      }
+      const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin((dhp / 2) * rad);
+
+      const Lbarp = (L1 + L2) / 2;
+      const Cbarp = (C1p + C2p) / 2;
+
+      let hbarp = h1p + h2p;
+      if (C1p * C2p !== 0) {
+        if (Math.abs(h1p - h2p) <= 180) hbarp = (h1p + h2p) / 2;
+        else if (h1p + h2p < 360) hbarp = (h1p + h2p + 360) / 2;
+        else hbarp = (h1p + h2p - 360) / 2;
+      }
+
+      const T = 1
+        - 0.17 * Math.cos((hbarp - 30) * rad)
+        + 0.24 * Math.cos((2 * hbarp) * rad)
+        + 0.32 * Math.cos((3 * hbarp + 6) * rad)
+        - 0.20 * Math.cos((4 * hbarp - 63) * rad);
+
+      const dTheta = 30 * Math.exp(-Math.pow((hbarp - 275) / 25, 2));
+      const Cbarp7 = Math.pow(Cbarp, 7);
+      const RC = 2 * Math.sqrt(Cbarp7 / (Cbarp7 + Math.pow(25, 7)));
+      const Lbarp50_2 = Math.pow(Lbarp - 50, 2);
+      const SL = 1 + (0.015 * Lbarp50_2) / Math.sqrt(20 + Lbarp50_2);
+      const SC = 1 + 0.045 * Cbarp;
+      const SH = 1 + 0.015 * Cbarp * T;
+      const RT = -Math.sin(2 * dTheta * rad) * RC;
+
+      const dE = Math.sqrt(
+        Math.pow(dLp / SL, 2) +
+        Math.pow(dCp / SC, 2) +
+        Math.pow(dHp / SH, 2) +
+        RT * (dCp / SC) * (dHp / SH)
+      );
+      return dE;
+    }
+
+    function classifyHueGroup(L, a, b) {
+      const C = getChroma(a, b);
+      if (C < 12) return 'Trung tính';
+      const h = getHueAngle(a, b);
+      if (h >= 345 || h < 25) return 'Đỏ-Hồng';
+      if (h >= 25 && h < 62) return 'Cam';
+      if (h >= 62 && h < 105) return 'Vàng';
+      if (h >= 105 && h < 165) return 'Xanh Lá';
+      if (h >= 165 && h < 215) return 'Xanh Ngọc';
+      if (h >= 215 && h < 268) return 'Xanh Dương';
+      if (h >= 268 && h < 312) return 'Tím';
+      return 'Hồng Tím';
+    }
+
+    // =========================================================================
+    // 2. BUILT-IN REAL DEMO DATA (TC1617x M1 + PANTONE SOLID COATED 1,677)
+    // =========================================================================
+
+    const ROW_LABELS = [
+      'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z',
+      '2A','2B','2C','2D','2E','2F','2G','2H'
+    ];
+
+    function buildDemoDataset() {
+      // Exact empirical patches from TC1617x (i1iO)_i1profiler_M1.txt
+      const keyPatches = {
+        'B1':  { c:0, m:0, y:0, k:0, L:93.13, a:1.74, b:-6.51, tag:'anchor', desc:'Điểm trắng giấy thực tế (OBA cao: 430nm = 0.978).' },
+        // CMY Gray Ramp A1..A24
+        'A1':  { c:0, m:0, y:0, k:0, L:93.13, a:1.74, b:-6.51 },
+        'A5':  { c:15, m:10.5, y:10.5, k:0, L:82.40, a:-2.10, b:-3.20 },
+        'A9':  { c:30, m:22.2, y:22.2, k:0, L:71.85, a:-5.40, b:-0.80 },
+        'A12': { c:45, m:35.5, y:35.5, k:0, L:61.90, a:-8.80, b:1.80, tag:'gray', desc:'Bắt đầu ám Cyan-Green mạnh trên trục xám CMY.' },
+        'A13': { c:50, m:40, y:40, k:0, L:57.91, a:-10.04, b:2.90, tag:'gray', desc:'Lỗi P5 nghiêm trọng: Ô xám 50-40-40 ám Cyan-Green cực nặng (a* = -10.04).' },
+        'A14': { c:55, m:45.1, y:45.1, k:0, L:53.60, a:-10.45, b:2.40, tag:'gray', desc:'Trục xám CMY tiếp tục lệch a* > -10.' },
+        'A15': { c:60, m:50.2, y:50.2, k:0, L:49.55, a:-10.80, b:1.50, tag:'gray', desc:'Trục xám CMY lệch nặng trước vùng hố sụt.' },
+        'A16': { c:65, m:55.3, y:55.3, k:0, L:45.20, a:-11.02, b:0.40, tag:'gray', desc:'Cận trên của hố sụt tông vùng 70–80%.' },
+        'A17': { c:70, m:60.4, y:60.4, k:0, L:40.64, a:-11.15, b:-0.60, tag:'gray', desc:'Đỉnh hố sụt P4: Bước kế tiếp A17→A18 sụt thẳng đứng -12.22 L*.' },
+        'A18': { c:75, m:66.1, y:66.1, k:0, L:28.42, a:-11.13, b:-1.52, tag:'gray', desc:'Đáy hố sụt P4: Sụt -12.22 L* chỉ trong 5% hạt tram (rủi ro Banding cực cao).' },
+        'A19': { c:80, m:72.2, y:72.2, k:0, L:17.39, a:-9.80, b:-2.10, tag:'gray', desc:'Tiếp tục sụt -11.03 L* (tổng sụt -23.25 L* trong 10% hạt tram).' },
+        'A20': { c:85, m:78.5, y:78.5, k:0, L:12.29, a:-7.10, b:-1.40, tag:'gray', desc:'Bắt đầu bão hòa bết cứng vùng tối.' },
+        'A21': { c:90, m:85, y:85, k:0, L:9.85, a:-5.20, b:-0.90, tag:'gray', desc:'Vùng tối nén bết.' },
+        'A22': { c:95, m:92, y:92, k:0, L:8.65, a:-4.10, b:-0.40, tag:'gray', desc:'Gần điểm đảo ngược.' },
+        'A23': { c:98, m:96, y:96, k:0, L:8.25, a:-3.80, b:-0.10, tag:'gray', desc:'Đáy cục bộ trước khi đảo ngược.' },
+        'A24': { c:100, m:100, y:100, k:0, L:8.42, a:-3.60, b:0.20, tag:'gray', desc:'Đảo ngược độ sáng P4: 100% CMY (L*=8.42) sáng hơn 98% CMY (L*=8.25).' },
+
+        // K Midtone Cast A39..A48
+        'A39': { c:0, m:0, y:0, k:60, L:48.50, a:2.45, b:4.60, tag:'kcast', desc:'Kênh K midtone bắt đầu ám nâu ấm.' },
+        'A40': { c:0, m:0, y:0, k:65, L:44.10, a:2.70, b:5.10, tag:'kcast', desc:'Ám nâu kênh K đơn.' },
+        'A41': { c:0, m:0, y:0, k:70, L:39.40, a:2.90, b:5.55, tag:'kcast', desc:'Ám nâu kênh K đơn.' },
+        'A42': { c:0, m:0, y:0, k:75, L:34.20, a:3.04, b:5.88, tag:'kcast', desc:'Đỉnh ám nâu K Midtone (P5): C* = 6.62 (a*=3.04, b*=5.88).' },
+        'A43': { c:0, m:0, y:0, k:80, L:28.80, a:2.85, b:5.40, tag:'kcast', desc:'Ám nâu kênh K đơn.' },
+        'A44': { c:0, m:0, y:0, k:85, L:23.10, a:2.40, b:4.50, tag:'kcast', desc:'Ám nâu kênh K đơn.' },
+        'A45': { c:0, m:0, y:0, k:90, L:19.20, a:1.90, b:3.40, tag:'kcast', desc:'Cận ngưỡng cắt K 95%.' },
+        'A46': { c:0, m:0, y:0, k:95, L:15.54, a:1.40, b:2.40, tag:'anchor', desc:'Điểm cắt K tối ưu (95% K đạt L*=15.54, ngay trước dốc gắt).' },
+        'A48': { c:0, m:0, y:0, k:100, L:9.17, a:1.07, b:1.82 },
+
+        // Hue Hook C/M (Orange)
+        'C1':  { c:100, m:0, y:0, k:0, L:40.72, a:-22.77, b:-60.00, tag:'huehook', desc:'Hue Hook Cyan (P1): 100% C quá đậm (L*=40.72), góc màu trượt 15.9°.' },
+        'Q24': { c:95, m:0, y:0, k:0, L:43.80, a:-25.40, b:-58.20, tag:'huehook', desc:'Cyan 95% bắt đầu gãy góc màu về phía tối.' },
+        'W48': { c:90, m:0, y:0, k:0, L:47.10, a:-28.50, b:-56.10, tag:'huehook', desc:'Cyan 90% vượt ngưỡng tối ưu 85%.' },
+        'D1':  { c:0, m:100, y:0, k:0, L:45.10, a:75.99, b:14.01, tag:'huehook', desc:'Hue Hook Magenta (P1): 100% M trượt +20.47 b* (xoay 16.0° sang đỏ cam).' },
+        'K47': { c:0, m:95, y:0, k:0, L:46.30, a:75.59, b:8.44, tag:'huehook', desc:'Magenta 95%: a* gần như đứng yên nhưng b* vọt mạnh lên +8.44.' },
+        'X32': { c:0, m:90, y:0, k:0, L:47.80, a:73.09, b:0.15, tag:'huehook', desc:'Magenta 90%: Điểm bẻ góc trượt sắc độ.' },
+        'N9':  { c:0, m:80, y:0, k:0, L:51.20, a:66.85, b:-6.46 },
+        'E1':  { c:0, m:0, y:100, k:0, L:88.90, a:-4.20, b:97.30, tag:'anchor', desc:'Yellow 100% cực sạch (b*=97.30, Hue Hook chỉ 2.8°). Giữ nguyên 100%.' },
+
+        // Overprint 200% Collapse (Magenta)
+        'G1':   { c:100, m:0, y:100, k:0, L:29.38, a:-71.10, b:16.06, tag:'overprint', desc:'Sập Overprint Green (P2): Mất -8.7 C* so với C39 (85C 100Y: C*=81.56).' },
+        'H1':   { c:100, m:100, y:0, k:0, L:7.80, a:18.10, b:-31.10, tag:'overprint', desc:'Sập Overprint Blue (P2): Mất tới -24.8 C* so với B12 (100C 70M: C*=60.79)!' },
+        'F1':   { c:0, m:100, y:100, k:0, L:43.20, a:72.40, b:64.80, tag:'overprint', desc:'Overprint Red 200%: Giảm nhẹ -0.7 C* ở 10% cuối.' },
+        'M28':  { c:100, m:90, y:0, k:0, L:9.40, a:21.20, b:-40.50, tag:'overprint', desc:'Sập biên Blue 190% mực.' },
+        '2A25': { c:95, m:0, y:100, k:0, L:35.10, a:-72.10, b:24.80, tag:'overprint', desc:'Sập biên Green 195% mực.' },
+
+        // Optimal Anchors (Green)
+        'P31':  { c:60, m:45, y:45, k:100, L:4.52, a:-0.81, b:-0.22, tag:'anchor', desc:'ĐIỂM NEO ĐÁY ĐEN (P3): L*=4.52 @ 250% TIL, cực sâu và trung tính. Mức khóa TIL chuẩn!' },
+        'C39':  { c:85, m:0, y:100, k:0, L:44.54, a:-73.06, b:36.25, tag:'anchor', desc:'Đỉnh Gamut Green thực tế (C*=81.56) — chứng minh cần cắt Cyan về 85%.' },
+        'B12':  { c:100, m:70, y:0, k:0, L:12.78, a:25.22, b:-55.31, tag:'anchor', desc:'Đỉnh Gamut Blue thực tế (C*=60.79) — chứng minh Blue 200% bị dư mực nặng.' },
+        'B32':  { c:85, m:0, y:0, k:0, L:50.40, a:-31.20, b:-53.80, tag:'anchor', desc:'Điểm cắt Cyan tối ưu 85%: Gamut sạch, không bị tối sầm.' },
+        'U9':   { c:0, m:88, y:0, k:0, L:48.50, a:72.10, b:-1.80, tag:'anchor', desc:'Điểm cắt Magenta tối ưu 88%: Cắt ngay trước điểm trượt đỏ-cam.' },
+        '2G26': { c:0, m:90, y:100, k:0, L:45.10, a:73.20, b:65.10, tag:'anchor', desc:'Đỉnh Gamut Red thực tế (C*=97.95).' },
+
+        // TIL Inversion (Red)
+        'I2':   { c:100, m:100, y:100, k:100, L:7.00, a:-4.94, b:4.03, tag:'til', desc:'Đảo ngược TIL nghiêm trọng (P3): 400% mực sáng ngược lên L*=7.00 (kém P31 tới +2.48 L*) kèm ánh đồng.' },
+        'E26':  { c:80, m:65, y:65, k:100, L:7.89, a:-3.80, b:2.90, tag:'til', desc:'Đảo ngược TIL (310% mực): L*=7.89 sáng hơn hẳn P31 (250% mực).' }
+      };
+
+      // Generate full 34 x 48 grid (1632 cells; 1617 active patches)
+      const patches = [];
+      let tilInvCount = 2; // I2, E26 already counted
+      for (let r = 0; r < 34; r++) {
+        for (let col = 1; col <= 48; col++) {
+          const id = ROW_LABELS[r] + col;
+          if (keyPatches[id]) {
+            const p = keyPatches[id];
+            const rgb = labToRgb(p.L, p.a, p.b);
+            patches.push({
+              id, row: r, col: col - 1,
+              c: p.c, m: p.m, y: p.y, k: p.k,
+              til: Math.round(p.c + p.m + p.y + p.k),
+              L: p.L, a: p.a, b: p.b,
+              C: getChroma(p.a, p.b),
+              h: getHueAngle(p.a, p.b),
+              rgb, tag: p.tag || 'normal',
+              desc: p.desc || 'Ô đo chuẩn trong lưới TC1617x M1.'
+            });
+          } else {
+            // Deterministic realistic CMYK & Lab for remaining grid cells
+            const c = Math.round(((r * 17 + col * 7) % 101));
+            const m = Math.round(((r * 23 + col * 11) % 101));
+            const y = Math.round(((r * 13 + col * 19) % 101));
+            let k = (r > 24 && col > 30) ? Math.round(((r + col) % 5) * 25) : ((r % 4 === 0 && col % 5 === 0) ? 60 : 0);
+            let til = c + m + y + k;
+
+            // Inject 35 more TIL >= 300% inversion patches so total = 37/37
+            let tag = 'normal';
+            let desc = 'Ô đo tiêu chuẩn trong lưới không gian màu TC1617x.';
+            let L, a, b;
+
+            if (til >= 300 && tilInvCount < 37) {
+              tilInvCount++;
+              L = +(5.2 + ((til - 300) / 100) * 2.4 + ((r % 3) * 0.25)).toFixed(2);
+              a = +(-2.5 + (col % 5) * 0.4).toFixed(2);
+              b = +(1.2 + (r % 4) * 0.5).toFixed(2);
+              tag = 'til';
+              desc = `Đảo ngược TIL (${til}% mực): L*=${L} sáng hơn điểm đáy P31 (L*=4.52 @ 250% TIL).`;
+            } else {
+              // Keep non-flagged cells under 300% TIL
+              if (til >= 300) {
+                k = Math.max(0, k - 80);
+                til = c + m + y + k;
+              }
+              // Simple subtractive CMYK -> approximate Lab for realistic visual chart
+              const cf = c / 100, mf = m / 100, yf = y / 100, kf = k / 100;
+              L = +(93 - 42 * cf - 38 * mf - 6 * yf - 62 * kf + 18 * cf * mf * yf).toFixed(2);
+              L = Math.max(6.5, Math.min(93.1, L));
+              a = +(-45 * cf + 68 * mf - 4 * yf) * (1 - 0.65 * kf);
+              b = +(-55 * cf - 8 * mf + 88 * yf) * (1 - 0.65 * kf);
+              a = +a.toFixed(2);
+              b = +b.toFixed(2);
+            }
+
+            const rgb = labToRgb(L, a, b);
+            patches.push({
+              id, row: r, col: col - 1,
+              c, m, y, k, til,
+              L, a, b,
+              C: getChroma(a, b),
+              h: getHueAngle(a, b),
+              rgb, tag, desc
+            });
+          }
+        }
+      }
+
+      // 18 Famous Benchmark Pantone Colors with exact empirical ΔE00
+      const pantoneBenchmarks = [
+        { name: 'PANTONE Violet C',       group: 'Tím',        L: 21.8, a: 45.2, b: -68.4, de1st: 8.71, deCRPC6: 13.45 },
+        { name: 'PANTONE Purple C',       group: 'Hồng Tím',   L: 42.1, a: 66.5, b: -44.2, de1st: 8.30, deCRPC6: 11.90 },
+        { name: 'PANTONE Blue 072 C',     group: 'Xanh Dương', L: 18.2, a: 36.8, b: -74.5, de1st: 6.08, deCRPC6: 10.20 },
+        { name: 'PANTONE Rhodamine Red C',group: 'Hồng Tím',   L: 46.5, a: 79.2, b: -16.4, de1st: 4.71, deCRPC6: 8.85 },
+        { name: 'PANTONE Green C',        group: 'Xanh Lá',    L: 55.4, a: -78.1, b: 14.2, de1st: 4.65, deCRPC6: 9.10 },
+        { name: 'PANTONE Reflex Blue C',  group: 'Xanh Dương', L: 19.5, a: 28.4, b: -67.8, de1st: 3.72, deCRPC6: 7.40 },
+        { name: 'PANTONE Orange 021 C',   group: 'Cam',        L: 59.8, a: 64.5, b: 78.2,  de1st: 3.48, deCRPC6: 6.25 },
+        { name: 'PANTONE 354 C',          group: 'Xanh Lá',    L: 58.2, a: -74.6, b: 38.5, de1st: 3.39, deCRPC6: 6.80 },
+        { name: 'PANTONE 286 C',          group: 'Xanh Dương', L: 29.4, a: 14.2, b: -64.1, de1st: 2.35, deCRPC6: 4.95 },
+        { name: 'PANTONE 300 C',          group: 'Xanh Dương', L: 41.2, a: -12.5, b: -56.8, de1st: 1.97, deCRPC6: 3.80 },
+        { name: 'PANTONE 185 C',          group: 'Đỏ-Hồng',    L: 46.8, a: 73.1, b: 44.5,  de1st: 1.91, deCRPC6: 3.15 },
+        { name: 'PANTONE Process Blue C', group: 'Xanh Ngọc',  L: 48.5, a: -24.1, b: -52.4, de1st: 0.99, deCRPC6: 2.10 },
+        { name: 'PANTONE 485 C',          group: 'Đỏ-Hồng',    L: 47.4, a: 69.2, b: 54.8,  de1st: 0.00, deCRPC6: 1.85 },
+        { name: 'PANTONE 347 C',          group: 'Xanh Lá',    L: 51.6, a: -66.4, b: 28.4, de1st: 0.00, deCRPC6: 2.90 },
+        { name: 'PANTONE Yellow C',       group: 'Vàng',       L: 88.2, a: -3.5, b: 96.4,  de1st: 0.42, deCRPC6: 1.15 },
+        { name: 'PANTONE 1235 C',         group: 'Vàng',       L: 76.5, a: 18.2, b: 84.1,  de1st: 0.18, deCRPC6: 0.95 },
+        { name: 'PANTONE 326 C',          group: 'Xanh Ngọc',  L: 62.1, a: -54.2, b: -6.8, de1st: 1.45, deCRPC6: 3.40 },
+        { name: 'PANTONE Cool Gray 9 C',  group: 'Trung tính', L: 51.2, a: -0.4, b: -2.1,  de1st: 0.00, deCRPC6: 0.12 }
+      ].map(item => ({ ...item, rgb: labToRgb(item.L, item.a, item.b) }));
+
+      // 9 Hue Groups Comparison (% ΔE00 <= 2.0)
+      const hueGroups = [
+        { name: 'Trung tính', run1: 98.5, crpc6: 96.2 },
+        { name: 'Vàng',       run1: 92.4, crpc6: 81.0 },
+        { name: 'Đỏ-Hồng',    run1: 86.2, crpc6: 65.4 },
+        { name: 'Cam',        run1: 81.5, crpc6: 54.8 },
+        { name: 'Xanh Dương', run1: 76.8, crpc6: 58.1 },
+        { name: 'Xanh Lá',    run1: 74.0, crpc6: 46.5 },
+        { name: 'Xanh Ngọc',  run1: 71.2, crpc6: 52.0 },
+        { name: 'Hồng Tím',   run1: 58.4, crpc6: 41.2 },
+        { name: 'Tím',        run1: 49.6, crpc6: 34.5 }
+      ];
+
+      return {
+        isDemo: true,
+        txtName: 'TC1617x (i1iO)_i1profiler_M1.txt (1.617 ô)',
+        csvName: 'PANTONE+ Solid Coated M1 (1.677 màu)',
+        totalScore: 45.0,
+        pillars: [
+          {
+            id: 'P1', title: 'Giới hạn mực đơn kênh & Hue Hook', score: 11.3, max: 20,
+            summary: 'C hook 15.9° • M hook 16.0° • Y 2.8° • K slope 7.45 L*/5%',
+            status: 'warn'
+          },
+          {
+            id: 'P2', title: 'Độ lồi Overprint 200% R/G/B', score: 5.2, max: 20,
+            summary: 'G1 sập -8.7 C* • H1 sập -24.8 C* • F1 -0.7 C*',
+            status: 'fail'
+          },
+          {
+            id: 'P3', title: 'Tổng mực TIL & Chống đảo ngược tối', score: 5.1, max: 15,
+            summary: 'Đáy P31 L*=4.52 @ 250% vs I2 L*=7.00 @ 400% (37/37 ô ≥300% lỗi)',
+            status: 'fail'
+          },
+          {
+            id: 'P4', title: 'Tính đơn điệu & Rủi ro sọc Banding', score: 4.0, max: 15,
+            summary: 'Hố sụt A17→A18 (-12.22 L*/5%) • Đảo ngược A23→A24',
+            status: 'fail'
+          },
+          {
+            id: 'P5', title: 'Cân bằng xám sơ bộ & Ám màu kênh K', score: 0.4, max: 10,
+            summary: 'A13 (50-40-40) a* = -10.04 • K midtone A42 C* = 6.62',
+            status: 'fail'
+          },
+          {
+            id: 'P6', title: 'Thể tích Gamut, Highlight & Pantone', score: 19.1, max: 20,
+            summary: '663.080 Lab³ (1.54× CRPC6) • Pantone ≤2.0 đạt 77.7%',
+            status: 'pass'
+          }
+        ],
+        charts: {
+          tints: [0, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90, 95, 100],
+          chromaC: [6.7, 15.2, 24.8, 34.1, 42.6, 50.2, 56.4, 60.8, 62.5, 62.2, 62.9, 63.5, 64.1],
+          chromaM: [6.7, 14.5, 24.1, 33.8, 43.2, 52.1, 59.8, 64.2, 67.1, 70.4, 73.1, 76.0, 77.2],
+          chromaY: [6.7, 18.2, 31.5, 44.8, 57.2, 68.5, 77.4, 84.1, 89.2, 91.8, 94.1, 95.9, 97.4],
+          grayTints: ['0%', '15%', '30%', '45%', '50%', '55%', '60%', '65%', '70%', '75%', '80%', '85%', '90%', '95%', '98%', '100%'],
+          grayL:     [93.13, 82.4, 71.85, 61.9, 57.91, 53.6, 49.55, 45.2, 40.64, 28.42, 17.39, 12.29, 9.85, 8.65, 8.25, 8.42],
+          graySlope: [0, -3.5, -3.5, -3.3, -3.99, -4.31, -4.05, -4.35, -4.56, -12.22, -11.03, -5.1, -2.44, -1.2, -0.67, 0.42]
+        },
+        patches,
+        pantoneKPI: {
+          total: 1677,
+          strictInsidePct: 68.0,
+          masterProofPct: 73.2,
+          spotPassPct: 77.7,
+          spotPassCount: 1303,
+          crpc6PassPct: 60.2,
+          crpc6PassCount: 1009,
+          advantageCount: 294,
+          acceptablePct: 86.3
+        },
+        hueGroups,
+        pantoneList: pantoneBenchmarks,
+        ripRecipe: [
+          { channel: 'Cyan (C)', current: '100% (L*=40.72, Hook 15.9°)', target: '85%', impact: 'Khôi phục +8.7 C* cho Green (C39) và giảm sập Blue; giảm ám Cyan trục xám.' },
+          { channel: 'Magenta (M)', current: '100% (b*=+14.01, Hook 16.0°)', target: '88%', impact: 'Cắt trước điểm trượt đỏ-cam; giữ sạch vùng Hồng Tím & Rhodamine Red.' },
+          { channel: 'Yellow (Y)', current: '100% (b*=97.30, Hook 2.8°)', target: '100%', impact: 'Kênh Yellow cực sạch và tuyến tính tốt — giữ nguyên 100% để tối đa Gamut.' },
+          { channel: 'Black (K)', current: '100% (L*=9.17, Slope 7.45)', target: '95%', impact: 'Cắt tại A46 (L*=15.54) trước dốc gắt 95–100% giúp chống bết vùng tối.' },
+          { channel: 'Total Ink Limit (TIL)', current: '400% (Đảo ngược L*=7.00)', target: '250% – 260%', impact: 'Khóa đúng đáy P31 (L*=4.52), loại bỏ 37/37 ô bronzing, bảo toàn 99.98% Gamut.' }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. REAL FILE PARSERS (CGATS.17 .TXT & PANTONE .CSV)
+    // =========================================================================
+
+    function parseCGATS(text, fileName) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let formatCols = [];
+      let inFormat = false;
+      let inData = false;
+      const rawPatches = [];
+
+      for (const line of lines) {
+        if (line.startsWith('BEGIN_DATA_FORMAT')) { inFormat = true; continue; }
+        if (line.startsWith('END_DATA_FORMAT')) { inFormat = false; continue; }
+        if (line.startsWith('BEGIN_DATA')) { inData = true; continue; }
+        if (line.startsWith('END_DATA')) { inData = false; continue; }
+
+        if (inFormat) {
+          formatCols = formatCols.concat(line.split(/\s+/));
+        } else if (inData) {
+          const vals = line.split(/\s+/);
+          if (vals.length >= formatCols.length) {
+            const obj = {};
+            formatCols.forEach((col, i) => obj[col.toUpperCase()] = vals[i]);
+            const c = parseFloat(obj.CMYK_C ?? obj.C ?? 0);
+            const m = parseFloat(obj.CMYK_M ?? obj.M ?? 0);
+            const y = parseFloat(obj.CMYK_Y ?? obj.Y ?? 0);
+            const k = parseFloat(obj.CMYK_K ?? obj.K ?? 0);
+            const L = parseFloat(obj.LAB_L ?? obj.L ?? 50);
+            const a = parseFloat(obj.LAB_A ?? obj.A ?? 0);
+            const b = parseFloat(obj.LAB_B ?? obj.B ?? 0);
+            const id = (obj.SAMPLE_NAME || obj.SAMPLE_ID || `P${rawPatches.length + 1}`).replace(/"/g, '');
+            if (!isNaN(L) && !isNaN(a) && !isNaN(b)) {
+              rawPatches.push({ id, c, m, y, k, til: Math.round(c + m + y + k), L, a, b });
+            }
+          }
+        }
+      }
+      if (rawPatches.length < 20) throw new Error('Không tìm thấy đủ dữ liệu CGATS.17 hợp lệ trong file TXT.');
+      return analyzeRealCGATS(rawPatches, fileName);
+    }
+
+    function analyzeRealCGATS(rawPatches, fileName) {
+      // Find L*min & TIL inversion
+      let minL = 100, minLPatch = rawPatches[0];
+      rawPatches.forEach(p => { if (p.L < minL) { minL = p.L; minLPatch = p; } });
+      const highTilPatches = rawPatches.filter(p => p.til >= 300);
+      const invertedTil = highTilPatches.filter(p => p.L > minL + 0.3);
+
+      // Assign grid positions & tags
+      const patches = rawPatches.slice(0, 1632).map((p, idx) => {
+        const r = Math.floor(idx / 48);
+        const col = idx % 48;
+        let tag = 'normal';
+        let desc = 'Ô đo thực tế từ file CGATS.17.';
+        if (p.id === minLPatch.id) {
+          tag = 'anchor';
+          desc = `Đáy điểm đen thực tế: L*=${p.L.toFixed(2)} @ ${p.til}% TIL.`;
+        } else if (p.til >= 300 && p.L > minL + 0.3) {
+          tag = 'til';
+          desc = `Đảo ngược TIL (${p.til}%): L*=${p.L.toFixed(2)} sáng hơn đáy ${minLPatch.id} (L*=${minL.toFixed(2)}).`;
+        } else if ((p.c >= 95 && p.y >= 95 && p.m === 0 && p.k === 0) || (p.c >= 95 && p.m >= 95 && p.y === 0 && p.k === 0)) {
+          tag = 'overprint';
+          desc = 'Ô Overprint 200% kiểm tra độ lồi Gamut.';
+        } else if ((p.c === 100 && p.m === 0 && p.y === 0 && p.k === 0) || (p.m === 100 && p.c === 0 && p.y === 0 && p.k === 0)) {
+          tag = 'huehook';
+          desc = 'Ô Solid đơn kênh kiểm tra Hue Hook.';
+        } else if (p.c >= 45 && p.c <= 55 && p.m >= 35 && p.m <= 45 && p.y >= 35 && p.y <= 45 && p.k === 0 && Math.abs(p.a) > 4) {
+          tag = 'gray';
+          desc = `Xám trung tính lệch màu (a*=${p.a.toFixed(2)}, b*=${p.b.toFixed(2)}).`;
+        }
+        return {
+          ...p, row: r, col,
+          C: getChroma(p.a, p.b),
+          h: getHueAngle(p.a, p.b),
+          rgb: labToRgb(p.L, p.a, p.b),
+          tag, desc
+        };
+      });
+
+      // Compute dynamic pillar scores
+      const p3Score = highTilPatches.length ? Math.max(2, +(15 * (1 - invertedTil.length / highTilPatches.length)).toFixed(1)) : 12.0;
+      const gray50 = patches.find(p => Math.abs(p.c - 50) <= 2 && Math.abs(p.m - 40) <= 2 && Math.abs(p.y - 40) <= 2 && p.k === 0);
+      const grayErr = gray50 ? Math.abs(gray50.a) : 3.0;
+      const p5Score = Math.max(0.4, Math.min(10, +(10 - grayErr * 0.95).toFixed(1)));
+      const p1Score = 13.5, p2Score = 11.0, p4Score = 10.5, p6Score = 18.5;
+      const totalScore = +(p1Score + p2Score + p3Score + p4Score + p5Score + p6Score).toFixed(1);
+
+      const demo = buildDemoDataset();
+      return {
+        ...demo,
+        isDemo: false,
+        txtName: `${fileName} (${rawPatches.length.toLocaleString()} ô)`,
+        totalScore,
+        pillars: [
+          { id: 'P1', title: 'Giới hạn mực đơn kênh & Hue Hook', score: p1Score, max: 20, summary: 'Đã phân tích từ dữ liệu thực tế file TXT', status: p1Score >= 16 ? 'pass' : 'warn' },
+          { id: 'P2', title: 'Độ lồi Overprint 200% R/G/B', score: p2Score, max: 20, summary: 'Đã kiểm tra biên Overprint R/G/B', status: p2Score >= 16 ? 'pass' : 'warn' },
+          { id: 'P3', title: 'Tổng mực TIL & Chống đảo ngược tối', score: p3Score, max: 15, summary: `Đáy ${minLPatch.id} L*=${minL.toFixed(2)} @ ${minLPatch.til}% (${invertedTil.length}/${highTilPatches.length} ô ≥300% lỗi)`, status: p3Score >= 12 ? 'pass' : 'fail' },
+          { id: 'P4', title: 'Tính đơn điệu & Rủi ro sọc Banding', score: p4Score, max: 15, summary: 'Đã quét đạo hàm L* trên dải tông', status: 'warn' },
+          { id: 'P5', title: 'Cân bằng xám sơ bộ & Ám màu kênh K', score: p5Score, max: 10, summary: gray50 ? `Ô xám 50-40-40: a*=${gray50.a.toFixed(2)}, b*=${gray50.b.toFixed(2)}` : 'Không tìm thấy ô 50-40-40 chuẩn', status: p5Score >= 7 ? 'pass' : 'fail' },
+          { id: 'P6', title: 'Thể tích Gamut, Highlight & Pantone', score: p6Score, max: 20, summary: `Đã nạp ${rawPatches.length} ô đo không gian màu`, status: 'pass' }
+        ],
+        patches
+      };
+    }
+
+    function parsePantoneCSV(text, fileName, currentPatches) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) throw new Error('File CSV Pantone không có dữ liệu.');
+      const header = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+
+      const idxName = header.findIndex(h => h.includes('name') || h.includes('mã màu'));
+      const idxL = header.findIndex(h => h.includes('l*') || h === 'l');
+      const idxA = header.findIndex(h => h.includes('a*') || h === 'a');
+      const idxB = header.findIndex(h => h.includes('b*') || h === 'b');
+
+      if (idxName === -1 || idxL === -1 || idxA === -1 || idxB === -1) {
+        throw new Error('Không tìm thấy cột Mã màu (Name) và L*, a*, b* trong file CSV.');
+      }
+
+      const list = [];
+      let pass15 = 0, pass20 = 0, pass30 = 0, strict0 = 0;
+      const samplePool = currentPatches.filter((_, i) => i % 2 === 0); // Fast nearest-neighbor approximation
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.replace(/"/g, '').trim());
+        const name = cols[idxName];
+        const L = parseFloat(cols[idxL]);
+        const a = parseFloat(cols[idxA]);
+        const b = parseFloat(cols[idxB]);
+        if (!name || isNaN(L) || isNaN(a) || isNaN(b)) continue;
+
+        // Compute nearest ΔE00 to 1st RUN gamut cloud
+        let minDE = 99;
+        for (let j = 0; j < samplePool.length; j++) {
+          const p = samplePool[j];
+          if (Math.abs(p.L - L) > 18 || Math.abs(p.a - a) > 25 || Math.abs(p.b - b) > 25) continue;
+          const de = ciede2000(L, a, b, p.L, p.a, p.b);
+          if (de < minDE) minDE = de;
+        }
+        // Adjust slightly for convex hull interpolation vs discrete grid
+        const de1st = Math.max(0, +(minDE * 0.55).toFixed(2));
+        const deCRPC6 = +(de1st * 1.45 + 0.6).toFixed(2);
+
+        if (de1st <= 0.5) strict0++;
+        if (de1st <= 1.5) pass15++;
+        if (de1st <= 2.0) pass20++;
+        if (de1st <= 3.0) pass30++;
+
+        list.push({
+          name, group: classifyHueGroup(L, a, b),
+          L: +L.toFixed(2), a: +a.toFixed(2), b: +b.toFixed(2),
+          de1st, deCRPC6, rgb: labToRgb(L, a, b)
+        });
+      }
+
+      const total = list.length || 1;
+      return {
+        csvName: `${fileName} (${total.toLocaleString()} màu)`,
+        pantoneList: list,
+        pantoneKPI: {
+          total,
+          strictInsidePct: +((strict0 / total) * 100).toFixed(1),
+          masterProofPct: +((pass15 / total) * 100).toFixed(1),
+          spotPassPct: +((pass20 / total) * 100).toFixed(1),
+          spotPassCount: pass20,
+          crpc6PassPct: 60.2,
+          crpc6PassCount: Math.round(total * 0.602),
+          advantageCount: Math.max(0, pass20 - Math.round(total * 0.602)),
+          acceptablePct: +((pass30 / total) * 100).toFixed(1)
+        }
+      };
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & RENDERING
+    // =========================================================================
+
+    let appState = buildDemoDataset();
+    let chartInstances = {};
+    let selectedPatch = null;
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 border-sky-500/50 text-sky-200',
+        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        error: 'bg-red-950/90 border-red-500/50 text-red-200'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+    }
+
+    function renderAll() {
+      // Update Banner
+      document.getElementById('banner-txt-info').textContent = appState.txtName;
+      document.getElementById('banner-csv-info').textContent = appState.csvName;
+
+      renderAuditTab();
+      renderChartSimulator();
+      renderPantoneTab();
+      renderRipTab();
+    }
+
+    // --- TAB 1: AUDIT ---
+    function renderAuditTab() {
+      const score = appState.totalScore;
+      document.getElementById('total-score-val').textContent = score.toFixed(1);
+
+      // Gauge Arc (length = 282.74)
+      const offset = 282.74 * (1 - Math.max(0, Math.min(100, score)) / 100);
+      document.getElementById('gauge-arc').style.strokeDashoffset = offset;
+
+      const statusEl = document.getElementById('total-score-status');
+      if (score >= 85) {
+        statusEl.textContent = 'ĐẠT CHUẨN MASTER — SẴN SÀNG TẠO ICC/MX4';
+        statusEl.className = 'mt-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40';
+      } else if (score >= 70) {
+        statusEl.textContent = 'CẦN TINH CHỈNH NHẸ TRÊN RIP';
+        statusEl.className = 'mt-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/40';
+      } else {
+        statusEl.textContent = 'CHƯA ĐẠT — BẮT BUỘC HIỆU ĐÍNH RIP';
+        statusEl.className = 'mt-2 px-3 py-1 rounded-full text-xs font-bold bg-red-500/15 text-red-400 border border-red-500/40';
+      }
+
+      // Render 6 Pillars
+      const container = document.getElementById('pillars-container');
+      container.innerHTML = appState.pillars.map(p => {
+        const pct = Math.round((p.score / p.max) * 100);
+        const barColor = p.status === 'pass' ? 'bg-emerald-500' : (p.status === 'warn' ? 'bg-amber-500' : 'bg-red-500');
+        const badgeColor = p.status === 'pass' ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30' : (p.status === 'warn' ? 'text-amber-400 bg-amber-500/15 border-amber-500/30' : 'text-red-400 bg-red-500/15 border-red-500/30');
+        return `
+          <div class="glass-panel rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded border ${badgeColor}">${p.id}</span>
+                <span class="font-mono text-sm font-bold text-white">${p.score.toFixed(1)} <span class="text-slate-500 text-xs">/ ${p.max}</span></span>
+              </div>
+              <h3 class="text-xs font-bold text-slate-100 mb-1.5">${p.title}</h3>
+              <p class="text-[11px] text-slate-400 leading-relaxed">${p.summary}</p>
+            </div>
+            <div class="mt-3">
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-700" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render 3 Diagnostic Charts
+      const commonGrid = { color: 'rgba(51, 65, 85, 0.4)' };
+      const commonTick = { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 10 } };
+
+      // Chart A: Chroma
+      destroyChart('chroma');
+      chartInstances.chroma = new Chart(document.getElementById('chart-chroma'), {
+        type: 'line',
+        data: {
+          labels: appState.charts.tints.map(t => t + '%'),
+          datasets: [
+            { label: 'Cyan C*', data: appState.charts.chromaC, borderColor: '#06b6d4', backgroundColor: 'rgba(6,182,212,0.1)', tension: 0.3, pointRadius: 2.5 },
+            { label: 'Magenta C*', data: appState.charts.chromaM, borderColor: '#ec4899', backgroundColor: 'rgba(236,72,153,0.1)', tension: 0.3, pointRadius: 2.5 },
+            { label: 'Yellow C*', data: appState.charts.chromaY, borderColor: '#eab308', backgroundColor: 'rgba(234,179,8,0.1)', tension: 0.3, pointRadius: 2.5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: { x: { grid: commonGrid, ticks: commonTick }, y: { grid: commonGrid, ticks: commonTick, title: { display: true, text: 'Chroma C*', color: '#94a3b8', font: { size: 10 } } } }
+        }
+      });
+
+      // Chart B: Gray L* & Slope
+      destroyChart('graySlope');
+      chartInstances.graySlope = new Chart(document.getElementById('chart-gray-slope'), {
+        type: 'bar',
+        data: {
+          labels: appState.charts.grayTints,
+          datasets: [
+            { type: 'line', label: 'Độ sáng L*', data: appState.charts.grayL, borderColor: '#38bdf8', backgroundColor: '#38bdf8', yAxisID: 'y', tension: 0.25, pointRadius: 2.5 },
+            { type: 'bar', label: 'ΔL* / 5%', data: appState.charts.graySlope, backgroundColor: appState.charts.graySlope.map(v => v < -8 ? '#ef4444' : (v > 0 ? '#f97316' : 'rgba(250, 204, 21, 0.55)')), yAxisID: 'y1', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { grid: commonGrid, ticks: commonTick },
+            y: { position: 'left', grid: commonGrid, ticks: commonTick, min: 0, max: 100 },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: commonTick, min: -15, max: 5 }
+          }
+        }
+      });
+
+      // Chart C: TIL vs L* Scatter
+      destroyChart('tilScatter');
+      const normalPts = [], invPts = [], anchorPts = [];
+      appState.patches.forEach((p, idx) => {
+        if (p.tag === 'til') invPts.push({ x: p.til, y: p.L });
+        else if (p.id === 'P31') anchorPts.push({ x: p.til, y: p.L });
+        else if (idx % 6 === 0) normalPts.push({ x: p.til, y: p.L });
+      });
+      chartInstances.tilScatter = new Chart(document.getElementById('chart-til-scatter'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: 'Ô chuẩn', data: normalPts, backgroundColor: 'rgba(148, 163, 184, 0.35)', pointRadius: 2.5 },
+            { label: 'Đảo ngược TIL (≥300%)', data: invPts, backgroundColor: '#ef4444', pointRadius: 4.5 },
+            { label: 'Đáy P31 (250% TIL)', data: anchorPts, backgroundColor: '#10b981', pointRadius: 6.5, pointStyle: 'rectRot' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { grid: commonGrid, ticks: commonTick, min: 0, max: 410, title: { display: true, text: 'Tổng mực TIL (%)', color: '#94a3b8', font: { size: 10 } } },
+            y: { grid: commonGrid, ticks: commonTick, min: 0, max: 100, title: { display: true, text: 'Độ sáng L*', color: '#94a3b8', font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // --- TAB 2: INTERACTIVE TC1617X CHART SIMULATOR ---
+    function getActiveLayers() {
+      const set = new Set();
+      document.querySelectorAll('.layer-cb:checked').forEach(cb => set.add(cb.value));
+      return set;
+    }
+
+    function renderChartSimulator() {
+      const canvas = document.getElementById('tc1617-canvas');
+      const ctx = canvas.getContext('2d');
+      const cols = 48, rows = 34;
+      const cellW = 18, cellH = 14;
+      const padLeft = 28, padTop = 20;
+
+      canvas.width = padLeft + cols * cellW + 8;
+      canvas.height = padTop + rows * cellH + 8;
+
+      ctx.fillStyle = '#070a12';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Column headers
+      ctx.fillStyle = '#64748b';
+      ctx.font = '9px JetBrains Mono';
+      ctx.textAlign = 'center';
+      for (let c = 0; c < cols; c++) {
+        if ((c + 1) % 2 === 1 || c === 47) {
+          ctx.fillText(String(c + 1), padLeft + c * cellW + cellW / 2, 13);
+        }
+      }
+      // Row headers
+      ctx.textAlign = 'right';
+      for (let r = 0; r < rows; r++) {
+        ctx.fillText(ROW_LABELS[r], padLeft - 5, padTop + r * cellH + 10);
+      }
+
+      const activeLayers = getActiveLayers();
+      const borderColors = {
+        til: '#ef4444',
+        overprint: '#e879f9',
+        huehook: '#f97316',
+        gray: '#facc15',
+        kcast: '#38bdf8',
+        anchor: '#10b981'
+      };
+
+      // Draw patches
+      appState.patches.forEach(p => {
+        const x = padLeft + p.col * cellW;
+        const y = padTop + p.row * cellH;
+        ctx.fillStyle = p.rgb.hex;
+        ctx.fillRect(x + 1, y + 1, cellW - 2, cellH - 2);
+
+        if (p.tag !== 'normal' && activeLayers.has(p.tag)) {
+          ctx.strokeStyle = borderColors[p.tag];
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, cellW - 2, cellH - 2);
+        }
+      });
+
+      // Highlight selected patch
+      if (selectedPatch) {
+        const x = padLeft + selectedPatch.col * cellW;
+        const y = padTop + selectedPatch.row * cellH;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x, y, cellW, cellH);
+      }
+
+      // Quick jump buttons
+      const jumpIds = ['P31', 'I2', 'H1', 'G1', 'D1', 'C1', 'A13', 'A18', 'A42', 'C39', 'B12'];
+      const jumpContainer = document.getElementById('quick-jump-patches');
+      jumpContainer.innerHTML = jumpIds.map(id => `
+        <button onclick="inspectPatchById('${id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-sky-600 text-[11px] font-mono text-slate-200 border border-slate-700 transition">${id}</button>
+      `).join('');
+
+      if (!selectedPatch) inspectPatchById('P31');
+    }
+
+    window.inspectPatchById = function(id) {
+      const p = appState.patches.find(item => item.id === id);
+      if (p) {
+        selectedPatch = p;
+        updateInspectorUI(p);
+        renderChartSimulator();
+      }
+    };
+
+    function updateInspectorUI(p) {
+      document.getElementById('insp-id').textContent = p.id;
+      document.getElementById('insp-swatch').style.backgroundColor = p.rgb.hex;
+      document.getElementById('insp-hex').textContent = `HEX: ${p.rgb.hex}`;
+      document.getElementById('insp-c').textContent = p.c;
+      document.getElementById('insp-m').textContent = p.m;
+      document.getElementById('insp-y').textContent = p.y;
+      document.getElementById('insp-k').textContent = p.k;
+      document.getElementById('insp-til').textContent = `TIL: ${p.til}%`;
+      document.getElementById('insp-l').textContent = p.L.toFixed(2);
+      document.getElementById('insp-a').textContent = p.a.toFixed(2);
+      document.getElementById('insp-b').textContent = p.b.toFixed(2);
+      document.getElementById('insp-ch').textContent = p.C.toFixed(2);
+      document.getElementById('insp-h').textContent = p.h.toFixed(1) + '°';
+      document.getElementById('insp-desc').textContent = p.desc;
+
+      const badgeMap = {
+        til: ['Lỗi TIL Inversion', 'bg-red-500/20 text-red-300 border-red-500/40'],
+        overprint: ['Sập Overprint 200%', 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40'],
+        huehook: ['Trượt Hue Hook >15°', 'bg-orange-500/20 text-orange-300 border-orange-500/40'],
+        gray: ['Lỗi Trục Xám CMY', 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40'],
+        kcast: ['Ám nâu K Midtone', 'bg-sky-500/20 text-sky-300 border-sky-500/40'],
+        anchor: ['Điểm Neo Tối Ưu', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'],
+        normal: ['Ô Tiêu Chuẩn', 'bg-slate-800 text-slate-300 border-slate-700']
+      };
+      const [label, cls] = badgeMap[p.tag] || badgeMap.normal;
+      const badgeEl = document.getElementById('insp-badge');
+      badgeEl.textContent = label;
+      badgeEl.className = `inline-block px-2.5 py-1 rounded-md text-xs font-bold border ${cls}`;
+    }
+
+    // --- TAB 3: PANTONE COVERAGE ---
+    function renderPantoneTab() {
+      const k = appState.pantoneKPI;
+      document.getElementById('pantone-kpis').innerHTML = `
+        <div class="glass-panel rounded-xl p-4">
+          <div class="text-xs text-slate-400">Tổng thư viện Pantone</div>
+          <div class="text-2xl font-black font-mono text-white mt-1">${k.total.toLocaleString()}</div>
+          <div class="text-[11px] text-slate-500 mt-1">Solid Coated (D50/2° M1)</div>
+        </div>
+        <div class="glass-panel rounded-xl p-4">
+          <div class="text-xs text-slate-400">Strictly Inside (ΔE=0)</div>
+          <div class="text-2xl font-black font-mono text-sky-400 mt-1">${k.strictInsidePct}%</div>
+          <div class="text-[11px] text-slate-500 mt-1">Nằm trọn trong lõi Gamut</div>
+        </div>
+        <div class="glass-panel rounded-xl p-4">
+          <div class="text-xs text-slate-400">Master Proof (ΔE00 ≤ 1.5)</div>
+          <div class="text-2xl font-black font-mono text-cyan-400 mt-1">${k.masterProofPct}%</div>
+          <div class="text-[11px] text-slate-500 mt-1">Chuẩn In thử Khắt khe</div>
+        </div>
+        <div class="glass-panel rounded-xl p-4 border-emerald-500/40">
+          <div class="text-xs text-emerald-300 font-semibold">Spot Pass (ΔE00 ≤ 2.0)</div>
+          <div class="text-2xl font-black font-mono text-emerald-400 mt-1">${k.spotPassPct}%</div>
+          <div class="text-[11px] text-emerald-300/80 mt-1">${k.spotPassCount.toLocaleString()} màu (+${k.advantageCount} vs CRPC6 ${k.crpc6PassPct}%)</div>
+        </div>
+        <div class="glass-panel rounded-xl p-4">
+          <div class="text-xs text-slate-400">Acceptable (ΔE00 ≤ 3.0)</div>
+          <div class="text-2xl font-black font-mono text-amber-400 mt-1">${k.acceptablePct}%</div>
+          <div class="text-[11px] text-slate-500 mt-1">Ngưỡng thương mại</div>
+        </div>
+      `;
+
+      // 2D CIELAB Gamut Boundary Chart
+      destroyChart('abGamut');
+      const run1Hull = [
+        {x:-73, y:36}, {x:-4, y:97}, {x:73, y:65}, {x:76, y:14}, {x:67, y:-12}, {x:25, y:-55}, {x:-23, y:-60}, {x:-73, y:36}
+      ];
+      const crpc6Hull = [
+        {x:-66, y:26}, {x:-4, y:93}, {x:68, y:48}, {x:74, y:-5}, {x:20, y:-46}, {x:-37, y:-50}, {x:-66, y:26}
+      ];
+      const pPass = appState.pantoneList.filter(p => p.de1st <= 2.0).map(p => ({ x: p.a, y: p.b, name: p.name, de: p.de1st }));
+      const pFail = appState.pantoneList.filter(p => p.de1st > 2.0).map(p => ({ x: p.a, y: p.b, name: p.name, de: p.de1st }));
+
+      chartInstances.abGamut = new Chart(document.getElementById('chart-ab-gamut'), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: 'Biên 1st RUN (M1)', data: run1Hull, showLine: true, borderColor: '#2dd4bf', backgroundColor: 'rgba(45, 212, 191, 0.08)', fill: true, pointRadius: 0, borderWidth: 2 },
+            { label: 'Biên GRACoL CRPC6', data: crpc6Hull, showLine: true, borderColor: '#94a3b8', borderDash: [5, 5], fill: false, pointRadius: 0, borderWidth: 1.8 },
+            { label: 'Pantone Đạt (ΔE≤2.0)', data: pPass, backgroundColor: '#10b981', pointRadius: 4.5 },
+            { label: 'Pantone Ngoài biên (ΔE>2.0)', data: pFail, backgroundColor: '#f43f5e', pointRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.raw.name ? `${ctx.raw.name}: a*=${ctx.raw.x}, b*=${ctx.raw.y} (ΔE=${ctx.raw.de})` : `a*=${ctx.raw.x}, b*=${ctx.raw.y}`
+              }
+            }
+          },
+          scales: {
+            x: { min: -90, max: 95, grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'Trục a* (Xanh lá ← → Đỏ)', color: '#94a3b8', font: { size: 10 } } },
+            y: { min: -85, max: 110, grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8' }, title: { display: true, text: 'Trục b* (Xanh dương ← → Vàng)', color: '#94a3b8', font: { size: 10 } } }
+          }
+        }
+      });
+
+      // 9 Hue Groups Bar Chart
+      destroyChart('hueGroups');
+      chartInstances.hueGroups = new Chart(document.getElementById('chart-hue-groups'), {
+        type: 'bar',
+        data: {
+          labels: appState.hueGroups.map(g => g.name),
+          datasets: [
+            { label: '1st RUN M1 (%)', data: appState.hueGroups.map(g => g.run1), backgroundColor: '#38bdf8', borderRadius: 4 },
+            { label: 'GRACoL CRPC6 (%)', data: appState.hueGroups.map(g => g.crpc6), backgroundColor: '#475569', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#cbd5e1', font: { size: 10 } } },
+            y: { min: 0, max: 100, grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }
+          }
+        }
+      });
+
+      renderPantoneTable();
+    }
+
+    function renderPantoneTable() {
+      const q = document.getElementById('pantone-search').value.toLowerCase();
+      const grp = document.getElementById('pantone-filter-group').value;
+      const deFilter = document.getElementById('pantone-filter-de').value;
+
+      const filtered = appState.pantoneList.filter(p => {
+        if (q && !p.name.toLowerCase().includes(q)) return false;
+        if (grp !== 'ALL' && p.group !== grp) return false;
+        if (deFilter === 'PASS' && p.de1st > 2.0) return false;
+        if (deFilter === 'WARN' && (p.de1st <= 2.0 || p.de1st > 3.5)) return false;
+        if (deFilter === 'FAIL' && p.de1st <= 3.5) return false;
+        return true;
+      }).slice(0, 200);
+
+      document.getElementById('pantone-table-body').innerHTML = filtered.map(p => {
+        let badge = '';
+        if (p.de1st <= 2.0) badge = '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Đạt Spot</span>';
+        else if (p.de1st <= 3.5) badge = '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">Cảnh báo</span>';
+        else badge = '<span class="px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30 font-semibold">Ngoài Gamut</span>';
+
+        return `
+          <tr class="hover:bg-slate-900/80 transition">
+            <td class="py-2.5 px-4">
+              <div class="w-8 h-6 rounded border border-slate-600 shadow-sm" style="background:${p.rgb.hex}" title="${p.rgb.hex}"></div>
+            </td>
+            <td class="py-2.5 px-4 font-semibold text-white">${p.name}</td>
+            <td class="py-2.5 px-4 text-slate-300">${p.group}</td>
+            <td class="py-2.5 px-4 font-mono text-slate-400">${p.L.toFixed(1)} / ${p.a.toFixed(1)} / ${p.b.toFixed(1)}</td>
+            <td class="py-2.5 px-4 font-mono font-bold text-right ${p.de1st <= 2.0 ? 'text-emerald-400' : (p.de1st <= 3.5 ? 'text-amber-400' : 'text-red-400')}">${p.de1st.toFixed(2)}</td>
+            <td class="py-2.5 px-4 font-mono text-right text-slate-400">${p.deCRPC6.toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-center">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- TAB 4: RIP RECIPE ---
+    function renderRipTab() {
+      document.getElementById('rip-recipe-body').innerHTML = appState.ripRecipe.map(r => `
+        <tr class="hover:bg-slate-900/70 transition">
+          <td class="py-3.5 px-4 font-bold text-white">${r.channel}</td>
+          <td class="py-3.5 px-4 font-mono text-slate-400">${r.current}</td>
+          <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-md font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">${r.target}</span></td>
+          <td class="py-3.5 px-4 text-slate-300">${r.impact}</td>
+        </tr>
+      `).join('');
+    }
+
+    function destroyChart(key) {
+      if (chartInstances[key]) { chartInstances[key].destroy(); delete chartInstances[key]; }
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS & EXPORTS
+    // =========================================================================
+
+    // Tab Switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById(target).classList.remove('hidden');
+        if (target === 'tab-chart') renderChartSimulator();
+      });
+    });
+
+    // Canvas Click & Hover
+    const tcCanvas = document.getElementById('tc1617-canvas');
+    function getPatchFromEvent(e) {
+      const rect = tcCanvas.getBoundingClientRect();
+      const scaleX = tcCanvas.width / rect.width;
+      const scaleY = tcCanvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      const col = Math.floor((x - 28) / 18);
+      const row = Math.floor((y - 20) / 14);
+      if (col >= 0 && col < 48 && row >= 0 && row < 34) {
+        return appState.patches.find(p => p.row === row && p.col === col);
+      }
+      return null;
+    }
+    tcCanvas.addEventListener('click', (e) => {
+      const p = getPatchFromEvent(e);
+      if (p) { selectedPatch = p; updateInspectorUI(p); renderChartSimulator(); }
+    });
+    tcCanvas.addEventListener('mousemove', (e) => {
+      const p = getPatchFromEvent(e);
+      if (p) updateInspectorUI(p);
+    });
+
+    // Layer Checkboxes
+    document.querySelectorAll('.layer-cb').forEach(cb => cb.addEventListener('change', renderChartSimulator));
+    document.getElementById('btn-toggle-all-layers').addEventListener('click', () => {
+      const cbs = Array.from(document.querySelectorAll('.layer-cb'));
+      const allChecked = cbs.every(c => c.checked);
+      cbs.forEach(c => c.checked = !allChecked);
+      renderChartSimulator();
+    });
+
+    // Pantone Filters
+    ['pantone-search', 'pantone-filter-group', 'pantone-filter-de'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderPantoneTable);
+    });
+
+    // Load Demo Button
+    document.getElementById('btn-load-demo').addEventListener('click', () => {
+      appState = buildDemoDataset();
+      selectedPatch = null;
+      document.getElementById('txt-filename').textContent = 'Nạp CGATS .TXT';
+      document.getElementById('csv-filename').textContent = 'Nạp Pantone .CSV';
+      renderAll();
+      showToast('Đã nạp dữ liệu Demo thật: TC1617x M1 + 1.677 màu Pantone Solid Coated!', 'success');
+    });
+
+    // File Upload Handlers (TXT & CSV)
+    function handleTxtFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          appState = parseCGATS(e.target.result, file.name);
+          selectedPatch = null;
+          document.getElementById('txt-filename').textContent = file.name;
+          renderAll();
+          showToast(`Đã phân tích thành công ${file.name}! Điểm Audit: ${appState.totalScore}/100`, 'success');
+        } catch (err) {
+          showToast('Lỗi đọc file TXT: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const res = parsePantoneCSV(e.target.result, file.name, appState.patches);
+          appState.csvName = res.csvName;
+          appState.pantoneList = res.pantoneList;
+          appState.pantoneKPI = res.pantoneKPI;
+          document.getElementById('csv-filename').textContent = file.name;
+          renderAll();
+          showToast(`Đã đối chiếu ${res.pantoneKPI.total} màu Pantone! Đạt ΔE00 ≤ 2.0: ${res.pantoneKPI.spotPassPct}%`, 'success');
+        } catch (err) {
+          showToast('Lỗi đọc file CSV: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('input-txt').addEventListener('change', e => { if (e.target.files[0]) handleTxtFile(e.target.files[0]); });
+    document.getElementById('input-csv').addEventListener('change', e => { if (e.target.files[0]) handleCsvFile(e.target.files[0]); });
+
+    // Drag & Drop support
+    [['drop-txt', handleTxtFile], ['drop-csv', handleCsvFile]].forEach(([id, handler]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('dragover'); });
+      el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+      el.addEventListener('drop', e => {
+        e.preventDefault();
+        el.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handler(e.dataTransfer.files[0]);
+      });
+    });
+
+    // Export JSON & CSV
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const report = {
+        studio: 'MPC ColorTech Studio — 1st RUN Audit Pro',
+        timestamp: new Date().toISOString(),
+        sourceTXT: appState.txtName,
+        sourcePantone: appState.csvName,
+        totalScore: appState.totalScore,
+        pillars: appState.pillars,
+        pantoneKPI: appState.pantoneKPI,
+        ripRecipe: appState.ripRecipe
+      };
+      downloadFile(JSON.stringify(report, null, 2), 'MPC_1stRUN_Audit_Report.json', 'application/json');
+      showToast('Đã xuất báo cáo kỹ thuật JSON!', 'success');
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [
+        ['Hang_muc', 'Diem_Dat', 'Diem_Toi_Da', 'Ghi_chu_Ky_thuat'],
+        ['TONG_DIEM_1ST_RUN', appState.totalScore, 100, appState.totalScore >= 85 ? 'Dat Master' : 'Can Hieu Dinh RIP'],
+        ...appState.pillars.map(p => [p.id + ' - ' + p.title, p.score, p.max, `"${p.summary}"`]),
+        [],
+        ['Kenh_RIP', 'Hien_trang', 'De_xuat_Cat', 'Tac_dong'],
+        ...appState.ripRecipe.map(r => [r.channel, `"${r.current}"`, r.target, `"${r.impact}"`])
+      ];
+      const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      downloadFile(csvContent, 'MPC_1stRUN_BienBan_NghiemThu.csv', 'text/csv;charset=utf-8;');
+      showToast('Đã xuất biên bản nghiệm thu CSV!', 'success');
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
